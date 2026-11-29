@@ -1,5 +1,4 @@
 import streamlit as st
-import sqlite3
 import pandas as pd
 from datetime import datetime
 import plotly.express as px
@@ -64,10 +63,8 @@ st.markdown("""
 
 @st.cache_data(ttl=300)
 def load_data():
-    """Load data from SQLite database"""
-    conn = sqlite3.connect('data/marketplace.db')
-    df = pd.read_sql_query("SELECT * FROM listings ORDER BY date_posted DESC", conn)
-    conn.close()
+    """Load data from CSV file"""
+    df = pd.read_csv('data/marketplace.csv.gz', compression='gzip')
     
     # Convert date columns
     df['date_posted'] = pd.to_datetime(df['date_posted'])
