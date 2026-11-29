@@ -46,6 +46,7 @@ class ListingExtractor:
                 price TEXT,
                 currency TEXT,
                 contact_info TEXT,
+                image_path TEXT,
                 date_posted TIMESTAMP,
                 is_active BOOLEAN DEFAULT 1,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -154,6 +155,7 @@ class ListingExtractor:
             'price': price,
             'currency': currency,
             'contact_info': contact,
+            'image_path': msg.get('image_path'),
             'date_posted': msg['date']
         }
     
@@ -167,14 +169,14 @@ class ListingExtractor:
                 INSERT OR REPLACE INTO listings 
                 (message_id, group_id, group_name, sender_id, raw_text, 
                  listing_type, category, title, description, price, currency,
-                 contact_info, date_posted)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 contact_info, image_path, date_posted)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ''', (
                 listing['message_id'], listing['group_id'], listing['group_name'],
                 listing['sender_id'], listing['raw_text'], listing['listing_type'],
                 listing['category'], listing['title'], listing['description'],
                 listing['price'], listing['currency'], listing['contact_info'],
-                listing['date_posted']
+                listing.get('image_path'), listing['date_posted']
             ))
             conn.commit()
         except Exception as e:

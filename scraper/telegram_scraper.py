@@ -3,7 +3,7 @@ import asyncio
 import json
 from datetime import datetime
 from telethon import TelegramClient
-from telethon.tl.types import Message
+from telethon.tl.types import Message, MessageMediaPhoto
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -49,6 +49,24 @@ class TelegramScraper:
         self.data_dir = 'data/raw_messages'
         os.makedirs(self.data_dir, exist_ok=True)
     
+    async def download_image(self, message, group_id):
+        """Download image from message if it exists"""
+        if message.media and isinstance(message.media, MessageMediaPhoto):
+            try:
+                # Create images directory
+                img_dir = f"data/images/{group_id}"
+                os.makedirs(img_dir, exist_ok=True)
+                
+                # Download the image
+                img_path = f"{img_dir}/{message.id}.jpg"
+                await message.download_media(file=img_path)
+                
+                return f"images/{group_id}/{message.id}.jpg"
+            except Exception as e:
+                print(f"Error downloading image for message {message.id}: {e}")
+                return None
+        return None
+    
     async def scrape_group(self, group_identifier, limit=1000):
         """Scrape messages from a specific group"""
         try:
@@ -56,15 +74,19 @@ class TelegramScraper:
             messages = []
             
             async for message in self.client.iter_messages(entity, limit=limit):
-                if message.text:  # Only text messages for now
+                if message.text or message.media:  # Text OR media messages
+                    # Download image if present
+                    image_path = await self.download_image(message, entity.id)
+                    
                     msg_data = {
                         'id': message.id,
                         'group_id': entity.id,
                         'group_name': entity.title,
                         'sender_id': message.sender_id,
-                        'text': message.text,
+                        'text': message.text or '',
                         'date': message.date.isoformat(),
                         'has_media': message.media is not None,
+                        'image_path': image_path,
                         'reply_to': message.reply_to_msg_id if message.reply_to else None
                     }
                     messages.append(msg_data)

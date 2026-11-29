@@ -239,9 +239,25 @@ def main():
     
     for idx, row in page_df.iterrows():
         with st.container():
-            col1, col2 = st.columns([3, 1])
+            # Check if listing has an image
+            has_image = pd.notna(row.get('image_path')) and row.get('image_path') != ''
             
-            with col1:
+            if has_image:
+                col1, col2, col3 = st.columns([1, 2, 1])
+            else:
+                col1, col2 = st.columns([3, 1])
+                col3 = None
+            
+            # Image column
+            if has_image:
+                with col1:
+                    try:
+                        st.image(row['image_path'], use_container_width=True)
+                    except Exception as e:
+                        st.warning(f"Could not load image: {e}")
+            
+            # Content column
+            with col2 if has_image else col1:
                 badge_class = 'sell-badge' if row['listing_type'] == 'sell' else 'buy-badge'
                 st.markdown(f"""
                 <div class="listing-card">
@@ -253,7 +269,8 @@ def main():
                 </div>
                 """, unsafe_allow_html=True)
             
-            with col2:
+            # Price/Contact column
+            with col3 if has_image else col2:
                 if row['price']:
                     st.markdown(f'<span class="price-tag">{row["price"]} {row["currency"] or ""}</span>', unsafe_allow_html=True)
                 
