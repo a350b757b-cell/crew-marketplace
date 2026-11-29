@@ -65,7 +65,7 @@ st.markdown("""
 @st.cache_data(ttl=300)
 def load_data():
     """Load data from SQLite database"""
-    conn = sqlite3.connect('/home/cali/.openclaw/workspace/crew-marketplace/data/marketplace.db')
+    conn = sqlite3.connect('data/marketplace.db')
     df = pd.read_sql_query("SELECT * FROM listings ORDER BY date_posted DESC", conn)
     conn.close()
     
