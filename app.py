@@ -246,15 +246,10 @@ def main():
             # Check if listing has an image
             has_image = pd.notna(row.get('image_path')) and row.get('image_path') != ''
             
-            # Convert local path to GCS URL
+            # Use image URL from database (already a full GCS URL)
             image_url = None
             if has_image:
-                # Convert local path like 'images/1128546292/12345.jpg' to GCS URL
-                image_path = row['image_path']
-                if image_path.startswith('images/'):
-                    image_url = f"{GCS_BASE_URL}/{image_path[7:]}"  # Remove 'images/' prefix
-                else:
-                    image_url = f"{GCS_BASE_URL}/{image_path}"
+                image_url = row['image_path']
             
             if has_image:
                 col1, col2, col3 = st.columns([1, 2, 1])
