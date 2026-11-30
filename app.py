@@ -4,6 +4,10 @@ from datetime import datetime
 import plotly.express as px
 import plotly.graph_objects as go
 
+# GCS Configuration
+GCS_BUCKET = 'marketplace-350'
+GCS_BASE_URL = f'https://storage.googleapis.com/{GCS_BUCKET}/images'
+
 # Page config
 st.set_page_config(
     page_title="Crew Marketplace Dashboard",
@@ -242,6 +246,16 @@ def main():
             # Check if listing has an image
             has_image = pd.notna(row.get('image_path')) and row.get('image_path') != ''
             
+            # Convert local path to GCS URL
+            image_url = None
+            if has_image:
+                # Convert local path like 'images/1128546292/12345.jpg' to GCS URL
+                image_path = row['image_path']
+                if image_path.startswith('images/'):
+                    image_url = f"{GCS_BASE_URL}/{image_path[7:]}"  # Remove 'images/' prefix
+                else:
+                    image_url = f"{GCS_BASE_URL}/{image_path}"
+            
             if has_image:
                 col1, col2, col3 = st.columns([1, 2, 1])
             else:
@@ -249,10 +263,10 @@ def main():
                 col3 = None
             
             # Image column
-            if has_image:
+            if has_image and image_url:
                 with col1:
                     try:
-                        st.image(row['image_path'], use_container_width=True)
+                        st.image(image_url, use_container_width=True)
                     except Exception as e:
                         st.warning(f"Could not load image: {e}")
             
